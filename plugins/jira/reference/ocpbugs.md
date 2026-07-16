@@ -28,7 +28,7 @@ Project-specific conventions for creating bug reports in the OCPBUGS project.
 
 - Common default: `openshift-4.21` (or current development release)
 - Override based on severity, backport requirements, or release schedule
-- MCP format: `"openshift-4.21"` (string) — note: OCPBUGS uses a simple string format, unlike the generic `[{"id": "VERSION_ID"}]` array format used by other projects like CNTRLPLANE
+- MCP format: `[{"id": "VERSION_ID"}]` (array of objects) — use `getJiraIssueTypeMetaWithFields` to look up the version ID for a given name (e.g., `5.0` → `{"id": "104856"}`)
 
 **Never set** Fix Version/s (`fixVersions`) — managed by the release team.
 
@@ -44,7 +44,7 @@ Components are **team-specific**. OCPBUGS does not enforce component selection a
 Use `createJiraIssue` with `contentFormat: "markdown"`, project key `OCPBUGS`, issue type `Bug`:
 
 - `versions`: affects version, e.g. `[{"name": "4.21"}]`
-- `customfield_10855`: target version, e.g. `"openshift-4.21"`
+- `customfield_10855`: target version, e.g. `[{"id": "VERSION_ID"}]` — look up ID via `getJiraIssueTypeMetaWithFields`
 - `labels`: `["ai-generated-jira"]`
 - `security`: `{"name": "Red Hat Employee"}`
 - `components`: set if required by team
