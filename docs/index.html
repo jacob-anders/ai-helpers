@@ -2246,7 +2246,7 @@ footer a { color: var(--primary); }
     {
       "name": "openshift",
       "description": "OpenShift development utilities and helpers",
-      "version": "0.0.7",
+      "version": "0.0.8",
       "has_readme": true,
       "commands": [
         {
@@ -2362,6 +2362,14 @@ footer a { color: var(--primary); }
           "body_html": "\u003cp\u003eThe \u003ccode\u003eopenshift:node-kernel-nft\u003c/code\u003e command allows interaction with the kernel to list packet filtering and classification rules managed by nftables. Nftables is the modern successor to iptables, providing a more unified and efficient packet filtering framework in the Linux kernel.\u003c/p\u003e\u003cp\u003eIn OVN-Kubernetes environments, nftables may be used for:\u003cbr\u003e- Modern packet filtering replacing legacy iptables\u003cbr\u003e- Service load balancing rules\u003cbr\u003e- Network policy enforcement\u003cbr\u003e- NAT rules for ingress and egress traffic\u003cbr\u003e- More efficient rule matching than iptables\u003c/p\u003e\u003cp\u003eThe command uses \u003ccode\u003eoc debug\u003c/code\u003e to create an ephemeral container with host network access, then executes nft operations. The image must contain the \u003ccode\u003enft\u003c/code\u003e CLI utility.\u003c/p\u003e"
         },
         {
+          "name": "patch-ironic-image",
+          "full_name": "openshift:patch-ironic-image",
+          "description": "Patch an Ironic container image in an OCP release payload with Gerrit changes or local patches",
+          "description_html": "Patch an Ironic container image in an OCP release payload with Gerrit changes or local patches",
+          "synopsis": "/openshift:patch-ironic-image --build \u003cversion\u003e --gerrit \u003cchange-url-or-number\u003e [--gerrit \u003cchange2\u003e] [options]\n/openshift:patch-ironic-image --build \u003cversion\u003e --patch-file \u003cpath\u003e [options]",
+          "body_html": "\u003cp\u003ePatches an Ironic or ironic-adjacent container image in an OCP release payload with one or more changes from Gerrit code reviews. Useful for testing upstream Ironic fixes against a specific OpenShift release without waiting for the full CI pipeline.\u003c/p\u003e\u003cp\u003eThe command wraps the \u003ca href=\"https://github.com/elfosardo/patch-ironic-image\"\u003epatch-ironic-image\u003c/a\u003e tool, which handles the container build mechanics. This command adds:\u003c/p\u003e\u003cp\u003e- Automatic resolution of the component image pullspec from an OCP release\u003cbr\u003e- Auto-detection of the target OCP component from Gerrit change file paths\u003cbr\u003e- Gerrit URL parsing (multiple formats supported)\u003cbr\u003e- Post-build verification that the patch was applied\u003cbr\u003e- Push to the user&#x27;s Quay.io repository\u003c/p\u003e\u003cp\u003eSupported components are Python-based Ironic ecosystem packages: \u003ccode\u003eironic\u003c/code\u003e, \u003ccode\u003esushy\u003c/code\u003e, \u003ccode\u003eironic-python-agent\u003c/code\u003e, \u003ccode\u003eironic-lib\u003c/code\u003e, \u003ccode\u003eironic-inspector\u003c/code\u003e, \u003ccode\u003emetalsmith\u003c/code\u003e. Go-based OCP components are not supported (they require a full rebuild from source).\u003c/p\u003e\u003cp\u003eAll patches must be in \u003ccode\u003egit diff\u003c/code\u003e format (unified diff with \u003ccode\u003ea/\u003c/code\u003e/\u003ccode\u003eb/\u003c/code\u003e path prefixes), which is what Gerrit produces natively.\u003c/p\u003e"
+        },
+        {
           "name": "rebase",
           "full_name": "openshift:rebase",
           "description": "Rebase OpenShift fork of an upstream repository to a new upstream release.",
@@ -2397,6 +2405,12 @@ footer a { color: var(--primary); }
           "name": "openshift-node-kernel",
           "description": "Inspect kernel-level networking configuration on OpenShift/Kubernetes nodes using oc debug",
           "description_html": "Inspect kernel-level networking configuration on OpenShift/Kubernetes nodes using oc debug",
+          "meta": ""
+        },
+        {
+          "name": "patch-ironic-image",
+          "description": "Patch Ironic container images in OCP release payloads with Gerrit code review changes using patch-ironic-image",
+          "description_html": "Patch Ironic container images in OCP release payloads with Gerrit code review changes using patch-ironic-image",
           "meta": ""
         }
       ],
