@@ -1,16 +1,19 @@
 ---
 name: clone-bug
 description: Clone an existing Jira bug for a different release, copying all fields and establishing a depends-on link
-argument-hint: "<source-key> <target-version> [--interactive]"
+argument-hint: "<source-key> <target-version(s)> [--interactive]"
 ---
 
 # Clone Jira Bug
 
 ```bash
 /jira:clone-bug <source-key> <target-version> [--interactive]
+/jira:clone-bug <source-key> <start-end> [--interactive]
 ```
 
-Clones an existing Jira bug for a different release version. Copies all fields that a manual Jira clone would copy, updates the target version, and creates dependency and clone links between the new and original bugs.
+Clones an existing Jira bug for one or more release versions. Copies all fields that a manual Jira clone would copy, updates the target version, and creates dependency and clone links between each new clone and the original bug.
+
+Supports single version (`4.18`) or a range (`4.18-4.20`) which expands to one clone per minor version (4.18, 4.19, 4.20).
 
 Runs non-interactively by default (suitable for scripting and batch workflows). Pass `--interactive` to review and confirm before creation.
 
@@ -28,7 +31,10 @@ Runs non-interactively by default (suitable for scripting and batch workflows). 
 ## Arguments
 
 - **source-key** *(required)* — The Jira issue key to clone (e.g., `OCPBUGS-12345`)
-- **target-version** *(required)* — Release version for the clone (e.g., `4.19`). Normalized to `openshift-X.Y` per project conventions.
+- **target-version** *(required)* — Release version for the clone. Accepts:
+  - Single version: `4.19` — creates one clone
+  - Version range: `4.18-4.20` — creates one clone per minor version (4.18, 4.19, 4.20)
+  - Full prefix accepted: `openshift-4.19` or `openshift-4.18-4.20`
 - **--interactive** *(optional)* — Show a summary and ask for confirmation before creating. Default behavior is non-interactive (create immediately).
 
 ## Implementation Phases
@@ -44,26 +50,33 @@ Runs non-interactively by default (suitable for scripting and batch workflows). 
    ```
 3. Store the full issue response for field extraction
 
-### Phase 2: Resolve Target Version
+### Phase 2: Expand and Resolve Target Versions
 
 1. Extract the project key from the source issue
-2. Normalize the user-provided version string:
-   - `4.19` → `openshift-4.19`
-   - `openshift-4.19` → `openshift-4.19` (already normalized)
-   - Apply project-specific normalization from the `jira-conventions` skill when the project matches a known convention
-3. Call `getJiraIssueTypeMetaWithFields` with the project key and Bug issue type ID to fetch available versions from the `fixVersions` or Target Version (`customfield_10855`) field's `allowedValues`
-4. Match the normalized version string against available versions to get the version ID
-5. If no match found, list available versions and stop:
+2. Parse the version argument for single or range format:
+   - Single (`4.19`): target list = `["4.19"]`
+   - Range (`4.18-4.20`): expand to `["4.18", "4.19", "4.20"]` by iterating minor versions. Strip any `openshift-` prefix before parsing.
+   - Range validation: start must be less than end; both must be valid `major.minor` numbers
+3. Call `getJiraIssueTypeMetaWithFields` once with the project key and Bug issue type ID to fetch available versions from the Target Version (`customfield_10855`) field's `allowedValues`
+4. For each version in the target list:
+   - Normalize: `4.19` → match against available version names (e.g., `4.19`, `4.19.0`, `openshift-4.19`)
+   - Resolve to the version ID from `allowedValues`
+   - If a version is not found, warn and skip it (don't abort the entire run):
+     ```
+     Warning: Version "4.21" not found in project OCPBUGS — skipping.
+     ```
+5. If no versions resolved successfully, stop:
    ```
-   Error: Version "openshift-4.19" not found in project OCPBUGS.
+   Error: None of the requested versions were found in project OCPBUGS.
 
    Available versions (most recent):
-   - openshift-4.18
-   - openshift-4.17
-   - openshift-4.16
+   - 5.0, 4.19, 4.18, 4.17, 4.16
    ```
+6. Also resolve `fixVersions` IDs for each target version using the same `allowedValues` lookup
 
 ### Phase 3: Build Clone Payload
+
+**Repeat Phases 3–6 for each resolved target version.** The source bug is fetched once (Phase 1) and the version metadata is fetched once (Phase 2); only the per-version payload construction, creation, and linking loop.
 
 Extract fields from the source bug and build the creation payload. Copy every field that Jira's manual clone copies.
 
@@ -165,10 +178,11 @@ Both calls use `cloudId: redhat.atlassian.net`.
 
 ### Phase 7: Return Result
 
+**Single version:**
 ```
 Cloned: OCPBUGS-67890
 Source: OCPBUGS-12345
-Title:  [openshift-4.19] API returns 500 on invalid input
+Title:  [4.19] API returns 500 on invalid input
 URL:    https://redhat.atlassian.net/browse/OCPBUGS-67890
 
 Links created:
@@ -180,10 +194,32 @@ Fields cloned: summary, description, priority (High), components (Backend, API),
   release note type (Bug Fix), release note text, security (Red Hat Employee)
 ```
 
+**Multiple versions (range):**
+```
+Cloned 3 bugs from OCPBUGS-12345:
+
+  OCPBUGS-67890  [4.18] API returns 500 on invalid input
+                 https://redhat.atlassian.net/browse/OCPBUGS-67890
+
+  OCPBUGS-67891  [4.19] API returns 500 on invalid input
+                 https://redhat.atlassian.net/browse/OCPBUGS-67891
+
+  OCPBUGS-67892  [4.20] API returns 500 on invalid input
+                 https://redhat.atlassian.net/browse/OCPBUGS-67892
+
+Links created on each: depends on + clones OCPBUGS-12345
+```
+
 If any fields were skipped due to errors, append:
 ```
 Warnings:
 - Skipped customfield_10999: not valid for this project
+```
+
+If any versions were skipped, append:
+```
+Skipped versions:
+- 4.21: not found in project OCPBUGS
 ```
 
 ## Custom Fields (redhat.atlassian.net)
@@ -209,14 +245,14 @@ Warnings:
 ## Usage Examples
 
 ```bash
-# Clone a bug for a new release (non-interactive, default)
+# Clone a bug for a single release
 /jira:clone-bug OCPBUGS-12345 4.19
 
-# Clone with full version string
-/jira:clone-bug OCPBUGS-12345 openshift-4.19
+# Clone across a range of releases (creates one bug per minor version)
+/jira:clone-bug OCPBUGS-12345 4.18-4.20
 
 # Interactive mode — review before creating
-/jira:clone-bug OCPBUGS-12345 4.19 --interactive
+/jira:clone-bug OCPBUGS-12345 4.18-4.20 --interactive
 ```
 
 ## See Also

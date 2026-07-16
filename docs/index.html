@@ -1413,7 +1413,7 @@ footer a { color: var(--primary); }
     {
       "name": "jira",
       "description": "A plugin to automate tasks with Jira",
-      "version": "0.8.5",
+      "version": "0.8.6",
       "has_readme": true,
       "commands": [
         {
@@ -1451,10 +1451,10 @@ footer a { color: var(--primary); }
         {
           "name": "clone-bug",
           "full_name": "jira:clone-bug",
-          "description": "Clone a Jira bug for a different release version with dependency linking",
-          "description_html": "Clone a Jira bug for a different release version with dependency linking",
-          "synopsis": "/jira:clone-bug \u003csource-key\u003e \u003ctarget-version\u003e [--interactive]",
-          "body_html": "\u003cp\u003eClones an existing Jira bug for a different release version. Copies all fields (including release notes), updates the target version, and creates &quot;depends on&quot; and &quot;clones&quot; links between the new and original bugs.\u003c/p\u003e\u003cp\u003eRuns non-interactively by default. Pass \u003ccode\u003e--interactive\u003c/code\u003e to review before creation.\u003c/p\u003e"
+          "description": "Clone a Jira bug for one or more release versions with dependency linking",
+          "description_html": "Clone a Jira bug for one or more release versions with dependency linking",
+          "synopsis": "/jira:clone-bug \u003csource-key\u003e \u003ctarget-version\u003e [--interactive]\n/jira:clone-bug \u003csource-key\u003e \u003cstart-end\u003e [--interactive]",
+          "body_html": "\u003cp\u003eClones an existing Jira bug for one or more release versions. Copies all fields (including release notes), updates the target version, and creates &quot;depends on&quot; and &quot;clones&quot; links between each clone and the original bug.\u003c/p\u003e\u003cp\u003eSupports single version (\u003ccode\u003e4.19\u003c/code\u003e) or a range (\u003ccode\u003e4.18-4.20\u003c/code\u003e) which creates one clone per minor version.\u003c/p\u003e\u003cp\u003eRuns non-interactively by default. Pass \u003ccode\u003e--interactive\u003c/code\u003e to review before creation.\u003c/p\u003e"
         },
         {
           "name": "clone-from-github",
