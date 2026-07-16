@@ -1413,7 +1413,7 @@ footer a { color: var(--primary); }
     {
       "name": "jira",
       "description": "A plugin to automate tasks with Jira",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "has_readme": true,
       "commands": [
         {
@@ -1447,6 +1447,14 @@ footer a { color: var(--primary); }
           "description_html": "Categorize JIRA tickets into activity types using AI",
           "synopsis": "/jira:categorize-activity-type \u003cissue-key\u003e [--auto-apply]",
           "body_html": "Analyzes a single JIRA ticket and assigns an Activity Type category based on ticket content, issue type, labels, and parent context. Classification logic is shared with \u003ccode\u003e/jira:batch-categorize-activity-types\u003c/code\u003e via the \u003ccode\u003ecategorize-activity-types\u003c/code\u003e skill."
+        },
+        {
+          "name": "clone-bug",
+          "full_name": "jira:clone-bug",
+          "description": "Clone a Jira bug for a different release version with dependency linking",
+          "description_html": "Clone a Jira bug for a different release version with dependency linking",
+          "synopsis": "/jira:clone-bug \u003csource-key\u003e \u003ctarget-version\u003e [--interactive]",
+          "body_html": "\u003cp\u003eClones an existing Jira bug for a different release version. Copies all fields (including release notes), updates the target version, and creates &quot;depends on&quot; and &quot;clones&quot; links between the new and original bugs.\u003c/p\u003e\u003cp\u003eRuns non-interactively by default. Pass \u003ccode\u003e--interactive\u003c/code\u003e to review before creation.\u003c/p\u003e"
         },
         {
           "name": "clone-from-github",
@@ -1572,6 +1580,12 @@ footer a { color: var(--primary); }
           "name": "categorize-activity-types",
           "description": "Categorize Jira issues into Red Hat Sankey Activity Type categories using MCP Jira tools. Supports single-issue and batch modes. Use when the user wants to categorize or set activity types on Jira issues, or mentions activity types, work types, Sankey, or capacity allocation.",
           "description_html": "Categorize Jira issues into Red Hat Sankey Activity Type categories using MCP Jira tools. Supports single-issue and batch modes. Use when the user wants to categorize or set activity types on Jira issues, or mentions activity types, work types, Sankey, or capacity allocation.",
+          "meta": ""
+        },
+        {
+          "name": "clone-bug",
+          "description": "Clone an existing Jira bug for a different release, copying all fields and establishing a depends-on link",
+          "description_html": "Clone an existing Jira bug for a different release, copying all fields and establishing a depends-on link",
           "meta": ""
         },
         {
