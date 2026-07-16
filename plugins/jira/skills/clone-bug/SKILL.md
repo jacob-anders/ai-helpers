@@ -158,20 +158,22 @@ If creation fails with a field-related error (e.g., a custom field not valid for
 
 ### Phase 6: Create Links
 
-Make two `createIssueLink` calls:
+Make two `createIssueLink` calls.
 
-1. **Depend link** — new bug depends on the original:
+**IMPORTANT**: In the Jira MCP API, `inwardIssue` receives the **outward** label on its issue view, and `outwardIssue` receives the **inward** label. This is counterintuitive — the names refer to the link direction, not the label shown.
+
+1. **Depend link** — new bug "depends on" the original:
    ```
    type: "Depend"
-   inwardIssue: <source-key>     (is depended on by)
-   outwardIssue: <new-key>       (depends on)
+   inwardIssue: <new-key>        (shows "depends on" <source>)
+   outwardIssue: <source-key>    (shows "is depended on by" <new>)
    ```
 
-2. **Cloners link** — new bug clones the original:
+2. **Cloners link** — new bug "clones" the original:
    ```
    type: "Cloners"
-   inwardIssue: <source-key>     (is cloned by)
-   outwardIssue: <new-key>       (clones)
+   inwardIssue: <new-key>        (shows "clones" <source>)
+   outwardIssue: <source-key>    (shows "is cloned by" <new>)
    ```
 
 Both calls use `cloudId: redhat.atlassian.net`.
